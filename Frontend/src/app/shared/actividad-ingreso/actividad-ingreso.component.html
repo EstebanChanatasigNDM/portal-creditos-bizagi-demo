@@ -28,15 +28,15 @@
                 <mat-panel-title class="titulo-panel">DEUDOR</mat-panel-title>
               </mat-expansion-panel-header>
 
-              <div class="form-grid">
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+             <div class="form-grid">
+                <!-- <mat-form-field appearance="outline" subscriptSizing="dynamic">
                   <mat-label>Tipo de Originación</mat-label>
                   <mat-select formControlName="tipoOriginacion">
                     @for (item of tiposOriginacion; track item) {
                       <mat-option [value]="item">{{ item }}</mat-option>
                     }
                   </mat-select>
-                </mat-form-field>
+                </mat-form-field> 
 
                 <mat-form-field appearance="outline" subscriptSizing="dynamic">
                   <mat-label>Canal de Ingreso</mat-label>
@@ -45,7 +45,8 @@
                       <mat-option [value]="item">{{ item }}</mat-option>
                     }
                   </mat-select>
-                </mat-form-field>
+                </mat-form-field>-->
+                
                 <mat-form-field appearance="outline" subscriptSizing="dynamic">
                   <mat-label>Tipo Identificación</mat-label>
                   <mat-select formControlName="tipoIdentificacion">
@@ -230,8 +231,8 @@
       </div>
     </mat-tab>
 
-    <!-- PESTAÑA 3: CAPACIDAD DE PAGO -->
-    <mat-tab label="CAPACIDAD DE PAGO">
+    <!-- PESTAÑA 3: SOLICITUD DE CRÉDITO -->
+    <mat-tab label="SOLICITUD DE CRÉDITO">
       <div class="tab-body">
         <app-capacidad-pago [soloLectura]="soloLectura"></app-capacidad-pago>
       </div>

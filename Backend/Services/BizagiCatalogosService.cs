@@ -51,8 +51,7 @@ public class BizagiCatalogosService
     }
 
     /// <summary>
-    /// Recibe los startParameters enviados desde Angular (con Codigo de negocio)
-    /// y reemplaza en RAM el value de las paramétricas por su GUID interno de Bizagi.
+    /// Recibe los startParameters enviados desde Angular. reemplaza en RAM el value de las paramétricas por su GUID interno de Bizagi.
     /// </summary>
     public async Task TraducirParametricasEnStartParametersAsync(List<StartParameterDto> startParameters)
     {

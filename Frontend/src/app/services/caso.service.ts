@@ -26,6 +26,7 @@ export interface Workitem {
 }
 
 export interface AvanzarCasoRequest {
+  
   tipoIdentificacion: number | null;
   estadoCivil: number | null;
   identificacion: string;

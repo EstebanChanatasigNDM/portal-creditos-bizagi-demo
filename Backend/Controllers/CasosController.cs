@@ -68,6 +68,7 @@ public class CasosController : ControllerBase
         }
     }
 
+//información del caso
     [HttpGet("{idCase:int}")]
     public async Task<IActionResult> ObtenerCaso(int idCase)
     {

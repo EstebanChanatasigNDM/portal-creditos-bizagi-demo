@@ -7,7 +7,7 @@
     <h2>Panel del Analista</h2>
     <p class="subtitulo">
       Bienvenido, <strong>{{ authService.etiquetaUsuario() }}</strong>. Inicia un nuevo proceso de
-      CAPACIDAD DE PAGO.
+      Solicitud de Crédito.
     </p>
 
     <button
@@ -18,7 +18,7 @@
       (click)="crearCaso()"
     >
       <mat-icon>{{ creando() ? 'hourglass_top' : 'add_circle_outline' }}</mat-icon>
-      <span>{{ creando() ? 'CREANDO CASO...' : 'CREAR CASO DE CAPACIDAD DE PAGO' }}</span>
+      <span>{{ creando() ? 'CREANDO CASO...' : 'CREAR CASO DE SOLICITUD DE CRÉDITO' }}</span>
     </button>
   </div>
 </div>

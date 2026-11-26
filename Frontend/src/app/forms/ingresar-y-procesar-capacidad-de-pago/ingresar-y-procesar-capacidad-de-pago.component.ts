@@ -104,6 +104,7 @@ export class IngresarYProcesarCapacidadDePagoComponent implements OnInit {
     }
 
     if (seccionesFaltantes.length > 0) {
+      
       this.snackBar.open(
         `Complete los campos obligatorios en: ${seccionesFaltantes.join(', ')}.`,
         'Cerrar',

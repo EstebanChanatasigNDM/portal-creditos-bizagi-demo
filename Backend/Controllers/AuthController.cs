@@ -18,7 +18,7 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public ActionResult<LoginResponse> Login([FromBody] LoginRequest req)
     {
-        // Validación inicial (luego puedes conectarlo a BD o Active Directory)
+        // Validación inicial
         string? rol = (req.Usuario.Trim().ToLower(), req.Password) switch
         {
             ("analista", "1") => "ANALISTA",

@@ -74,12 +74,21 @@ export class ActividadIngresoComponent implements OnInit {
     'GALÁPAGOS',
     'ORELLANA',
   ];
-  tiposProducto = [
+  /*tiposProducto = [
     'DTA NO RESIDENCIAL',
+    'TARJETA CRÉDITO',
     'CRÉDITO PARA EMPLEADOS',
     'CRÉDITO CONSUMO DTA SIN GARANTE',
     'CRÉDITO CONSUMO DTA CON GARANTE',
     'CRÉDITO CONSUMO CON GARANTÍA HIPOTECARIA',
+    'CRÉDITO COMERCIAL',
+    'CRÉDITO PHV TERRENO',
+    'CRÉDITO PHV VIVIENDA',
+  ];*/
+
+  tiposProducto = [
+    'TARJETA CRÉDITO',
+    'CRÉDITO AUTOMOTRIZ',
     'CRÉDITO COMERCIAL',
     'CRÉDITO PHV TERRENO',
     'CRÉDITO PHV VIVIENDA',
@@ -98,8 +107,8 @@ export class ActividadIngresoComponent implements OnInit {
   constructor() {
     this.datosGeneralesForm = this.fb.group({
       // --- DEUDOR ---
-      tipoOriginacion: ['', Validators.required],
-      canalIngreso: ['', Validators.required],
+      //tipoOriginacion: ['', Validators.required],
+     // canalIngreso: ['', Validators.required],
       tipoIdentificacion: [null as number | null, Validators.required],
       identificacion: ['', Validators.required],
       nombres: ['', Validators.required],
@@ -268,6 +277,7 @@ export class ActividadIngresoComponent implements OnInit {
   }
 
   validarFormularioCompleto(): { valido: boolean; seccionesFaltantes: string[] } {
+
     const seccionesFaltantes: string[] = [];
 
     this.datosGeneralesForm.markAllAsTouched();
@@ -281,7 +291,7 @@ export class ActividadIngresoComponent implements OnInit {
     }
 
     if (this.capacidad && !this.capacidad.validar()) {
-      seccionesFaltantes.push('Capacidad de Pago');
+      seccionesFaltantes.push('Solicitud de Crédito');
     }
 
     return {

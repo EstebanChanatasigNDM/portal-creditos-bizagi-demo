@@ -14,7 +14,7 @@ export class App {
 
   get mostrarNavbar(): boolean {
     const rutaActual = this.router.url.split('?')[0];
-    // Si tu login está en la ruta raíz '', cambia '/login' por '/'
+  
     return rutaActual !== '/login';
   }
 }

@@ -165,6 +165,7 @@ public class BizagiService
         return await response.Content.ReadAsStringAsync();
     }
 
+    //avanzar caso
     private async Task<HttpResponseMessage> EjecutarNextWorkitemAsync(
      int idCase,
      int workitemId,
@@ -253,7 +254,6 @@ public class BizagiService
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return await _http.SendAsync(request);
     }
-
 
     private static List<StartParameterDto> ConstruirStartParameters(int idCase, AvanzarCasoRequestDto datos)
     {
