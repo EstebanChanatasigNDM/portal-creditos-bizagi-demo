@@ -1,0 +1,24 @@
+<div class="inicio-wrapper">
+  <div class="inicio-card">
+    <div class="icono-header">
+      <mat-icon>assignment_add</mat-icon>
+    </div>
+
+    <h2>Panel del Analista</h2>
+    <p class="subtitulo">
+      Bienvenido, <strong>{{ authService.etiquetaUsuario() }}</strong>. Inicia un nuevo proceso de
+      CAPACIDAD DE PAGO.
+    </p>
+
+    <button
+      mat-flat-button
+      type="button"
+      class="btn-crear-caso"
+      [disabled]="creando()"
+      (click)="crearCaso()"
+    >
+      <mat-icon>{{ creando() ? 'hourglass_top' : 'add_circle_outline' }}</mat-icon>
+      <span>{{ creando() ? 'CREANDO CASO...' : 'CREAR CASO DE CAPACIDAD DE PAGO' }}</span>
+    </button>
+  </div>
+</div>

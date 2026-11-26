@@ -1,0 +1,76 @@
+<div class="pie-wrapper">
+  <mat-accordion>
+    <mat-expansion-panel [expanded]="true">
+      <mat-expansion-panel-header>
+        <mat-panel-title class="titulo-panel"> DECISIÓN Y OBSERVACIONES </mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <form [formGroup]="pieForm" class="pie-stack">
+        <!-- 1. Combo de Decisión Analista -->
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-decision">
+          <mat-label>Decisión Analista</mat-label>
+          <mat-select formControlName="decisionAnalista" required>
+            @for (opcion of decisionesAnalista; track opcion) {
+              <mat-option [value]="opcion">{{ opcion }}</mat-option>
+            }
+          </mat-select>
+          @if (pieForm.get('decisionAnalista')?.hasError('required')) {
+            <mat-error>Debe seleccionar una decisión.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- 2. Textarea de Observaciones del Analista -->
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-observaciones">
+          <mat-label>Observaciones Analista</mat-label>
+          <textarea
+            matInput
+            formControlName="observaciones"
+            rows="4"
+            placeholder="Ingrese las observaciones del análisis..."
+          ></textarea>
+        </mat-form-field>
+
+        <!-- Solo visibles cuando ingresa el Aprobador -->
+        @if (esAprobador) {
+          <div class="tarjeta-accion-aprobador">
+            <div class="tarjeta-accion-header">
+              <div class="tarjeta-accion-titulo">
+                <span class="indicador-activo"></span>
+                <span>RESPUESTA DEL APROBADOR</span>
+              </div>
+              <span class="badge-accion-requerida">Acción requerida</span>
+            </div>
+
+            <!-- 3. Combo de Decisión Aprobador -->
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-decision">
+              <mat-label>Decisión Aprobador</mat-label>
+              <mat-select formControlName="decisionAprobador" required>
+                @for (opcion of decisionesAprobador; track opcion) {
+                  <mat-option [value]="opcion">{{ opcion }}</mat-option>
+                }
+              </mat-select>
+              @if (pieForm.get('decisionAprobador')?.hasError('required')) {
+                <mat-error>Debe seleccionar una decisión de aprobación.</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- 4. Textarea de Observación Aprobador -->
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="campo-observaciones"
+            >
+              <mat-label>Observación Aprobador</mat-label>
+              <textarea
+                matInput
+                formControlName="observacionAprobador"
+                rows="4"
+                placeholder="Ingrese las observaciones de aprobación..."
+              ></textarea>
+            </mat-form-field>
+          </div>
+        }
+      </form>
+    </mat-expansion-panel>
+  </mat-accordion>
+</div>

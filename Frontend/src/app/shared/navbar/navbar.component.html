@@ -1,0 +1,41 @@
+<mat-toolbar class="navbar-corporativo">
+  <div class="navbar-contenedor">
+    <!-- Marca / Título -->
+    <div class="marca-grupo">
+      <div class="logo-indicador"></div>
+      <span class="titulo-principal">{{ titulo }}</span>
+      @if (subtitulo) {
+        <span class="separador">|</span>
+        <span class="subtitulo">{{ subtitulo }}</span>
+      }
+    </div>
+
+    <!-- Acciones derecha  -->
+    <div class="acciones-grupo">
+      @if (authService.etiquetaUsuario()) {
+        <span class="usuario-badge">{{ authService.etiquetaUsuario() }}</span>
+      }
+
+      <button
+        mat-icon-button
+        [matMenuTriggerFor]="menuConfiguracion"
+        aria-label="Opciones de cuenta"
+        class="btn-tuerca"
+      >
+        <mat-icon>settings</mat-icon>
+      </button>
+
+      <mat-menu #menuConfiguracion="matMenu" xPosition="before">
+        <div class="menu-header">
+          <span class="menu-rol">Sesión activa</span>
+          <strong class="menu-usuario">{{ authService.etiquetaUsuario() }}</strong>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="cerrarSesion()">
+          <mat-icon color="warn">logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+</mat-toolbar>

@@ -1,0 +1,240 @@
+<div class="actividad-card">
+  <mat-tab-group animationDuration="200ms">
+    <!-- PESTAÑA 1: DATOS GENERALES -->
+    <mat-tab label="DATOS GENERALES">
+      <div class="tab-body">
+        <!-- Botone de Datos Generales -->
+
+        @if (!soloLectura) {
+          <div class="acciones-datos-generales">
+            <button mat-flat-button type="button" (click)="guardarInformacion()">
+              Guardar Información
+            </button>
+            <button mat-flat-button type="button" (click)="calificarVerInforme()">
+              Calificar / Ver Informe
+            </button>
+          </div>
+        }
+
+        <form
+          [formGroup]="datosGeneralesForm"
+          class="datos-generales-grid"
+          [class.una-columna]="!mostrarConyuge"
+        >
+          <!-- PANEL IZQUIERDO: DEUDOR -->
+          <mat-accordion>
+            <mat-expansion-panel [expanded]="true">
+              <mat-expansion-panel-header>
+                <mat-panel-title class="titulo-panel">DEUDOR</mat-panel-title>
+              </mat-expansion-panel-header>
+
+              <div class="form-grid">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Tipo de Originación</mat-label>
+                  <mat-select formControlName="tipoOriginacion">
+                    @for (item of tiposOriginacion; track item) {
+                      <mat-option [value]="item">{{ item }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Canal de Ingreso</mat-label>
+                  <mat-select formControlName="canalIngreso">
+                    @for (item of canalesIngreso; track item) {
+                      <mat-option [value]="item">{{ item }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Tipo Identificación</mat-label>
+                  <mat-select formControlName="tipoIdentificacion">
+                    @for (item of tiposIdentificacion; track item.codigo) {
+                      <mat-option [value]="item.codigo">{{ item.descripcion }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Identificación</mat-label>
+                  <input matInput formControlName="identificacion" required />
+                  @if (datosGeneralesForm.get('identificacion')?.hasError('required')) {
+                    <mat-error>La identificación es obligatoria.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Nombres</mat-label>
+                  <input matInput formControlName="nombres" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Apellidos</mat-label>
+                  <input matInput formControlName="apellidos" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Estado Civil</mat-label>
+                  <mat-select formControlName="estadoCivil" required>
+                    @for (item of estadosCiviles; track item.codigo) {
+                      <mat-option [value]="item.codigo">{{ item.descripcion }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (datosGeneralesForm.get('estadoCivil')?.hasError('required')) {
+                    <mat-error>El estado civil es obligatorio.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Nivel de Instrucción</mat-label>
+                  <mat-select formControlName="nivelInstruccion">
+                    @for (item of nivelesInstruccion; track item) {
+                      <mat-option [value]="item">{{ item }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Tipo de Actividad</mat-label>
+                  <mat-select formControlName="tipoActividad">
+                    @for (item of tiposActividad; track item) {
+                      <mat-option [value]="item">{{ item }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Provincia de Residencia</mat-label>
+                  <mat-select formControlName="provinciaResidencia">
+                    @for (item of provincias; track item) {
+                      <mat-option [value]="item">{{ item }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Tipo de Producto</mat-label>
+                  <mat-select formControlName="tipoProducto">
+                    @for (item of tiposProducto; track item) {
+                      <mat-option [value]="item">{{ item }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <!-- Campos de solo lectura -->
+                <div class="readonly-group">
+                  <div class="campo-lectura">
+                    <span class="label">SEGMENTO CLIENTE</span>
+                    <span class="valor">{{
+                      datosGeneralesForm.get('segmentoCliente')?.value || '—'
+                    }}</span>
+                  </div>
+                  <div class="campo-lectura">
+                    <span class="label">ESTADO</span>
+                    <span class="valor">{{ datosGeneralesForm.get('estado')?.value || '—' }}</span>
+                  </div>
+                  <div class="campo-lectura">
+                    <span class="label">SECUENCIAL</span>
+                    <span class="valor">{{
+                      datosGeneralesForm.get('secuencial')?.value || '—'
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+            </mat-expansion-panel>
+          </mat-accordion>
+
+          <!-- PANEL DERECHO: CÓNYUGE -->
+          @if (mostrarConyuge) {
+            <mat-accordion>
+              <mat-expansion-panel [expanded]="true">
+                <mat-expansion-panel-header>
+                  <mat-panel-title class="titulo-panel">CÓNYUGE</mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <div class="form-grid">
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Tipo Identificación</mat-label>
+                    <mat-select formControlName="conyugeTipoIdentificacion">
+                      @for (item of tiposIdentificacion; track item.codigo) {
+                        <mat-option [value]="item.codigo">{{ item.descripcion }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Identificación Cónyuge</mat-label>
+                    <input matInput formControlName="conyugeIdentificacion" />
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Nombres</mat-label>
+                    <input matInput formControlName="conyugeNombres" />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Apellidos</mat-label>
+                    <input matInput formControlName="conyugeApellidos" />
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Nivel de Instrucción</mat-label>
+                    <mat-select formControlName="conyugeNivelInstruccion">
+                      @for (item of nivelesInstruccion; track item) {
+                        <mat-option [value]="item">{{ item }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Tipo de Actividad</mat-label>
+                    <mat-select formControlName="conyugeTipoActividad">
+                      @for (item of tiposActividad; track item) {
+                        <mat-option [value]="item">{{ item }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Provincia de Residencia</mat-label>
+                    <mat-select formControlName="conyugeProvinciaResidencia">
+                      @for (item of provincias; track item) {
+                        <mat-option [value]="item">{{ item }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+
+                  <div class="readonly-group">
+                    <div class="campo-lectura">
+                      <span class="label">SEGMENTO CLIENTE</span>
+                      <span class="valor">{{
+                        datosGeneralesForm.get('conyugeSegmentoCliente')?.value || '—'
+                      }}</span>
+                    </div>
+                  </div>
+                </div>
+              </mat-expansion-panel>
+            </mat-accordion>
+          }
+        </form>
+      </div>
+    </mat-tab>
+
+    <!-- PESTAÑA 2: INGRESOS -->
+    <mat-tab label="INGRESOS DEPENDIENTES E INDEPENDIENTES">
+      <div class="tab-body">
+        <app-ingresos titulo="DEUDOR" [soloLectura]="soloLectura"></app-ingresos>
+
+        @if (mostrarConyuge) {
+          <app-ingresos titulo="CÓNYUGE" [soloLectura]="soloLectura"></app-ingresos>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- PESTAÑA 3: CAPACIDAD DE PAGO -->
+    <mat-tab label="CAPACIDAD DE PAGO">
+      <div class="tab-body">
+        <app-capacidad-pago [soloLectura]="soloLectura"></app-capacidad-pago>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

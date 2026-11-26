@@ -1,0 +1,82 @@
+.banner-aprobador {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.badge-solo-lectura {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(4px);
+}
+.modal-aprobado {
+  padding: 2rem 1.75rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.modal-icono {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #dcfce7;
+  color: #15803d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+
+  mat-icon {
+    font-size: 38px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+.modal-titulo {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.modal-mensaje {
+  margin: 0 0 1.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #475569;
+
+  strong {
+    color: #0f172a;
+  }
+}
+
+.modal-acciones {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.btn-modal-aceptar {
+  min-width: 140px;
+  height: 42px;
+  border-radius: 8px;
+  font-weight: 600;
+  background-color: #15803d !important;
+  color: #ffffff !important;
+
+  &:hover {
+    background-color: #166534 !important;
+  }
+}

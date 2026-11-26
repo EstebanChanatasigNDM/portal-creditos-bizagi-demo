@@ -1,0 +1,66 @@
+@if (estadoFinalizacion() === 'enviado') {
+  <div class="confirmacion-wrapper">
+    <div class="confirmacion-card">
+      <div class="icono-exito">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <h2>Enviado a APROBADOR</h2>
+      <p>
+        El caso <strong>#{{ numeroCaso() }}</strong> fue procesado y enviado correctamente a la
+        bandeja del aprobador.
+      </p>
+      <button mat-flat-button color="primary" type="button" (click)="volverAlInicio()">
+        Aceptar
+      </button>
+    </div>
+  </div>
+} @else if (estadoFinalizacion() === 'cerrado') {
+  <div class="confirmacion-wrapper">
+    <div class="confirmacion-card">
+      <div class="icono-exito">
+        <mat-icon>cancel</mat-icon>
+      </div>
+      <h2>Caso Cerrado</h2>
+      <p>
+        El caso <strong>#{{ numeroCaso() }}</strong> fue cerrado correctamente con decisión
+        <strong>{{ decisionAnalista() }}</strong
+        >.
+      </p>
+      <button mat-flat-button color="primary" type="button" (click)="volverAlInicio()">
+        Aceptar
+      </button>
+    </div>
+  </div>
+} @else {
+  <div class="formulario-contenedor">
+    <div class="banner-actividad banner-con-badge">
+      <h1>INGRESAR Y PROCESAR CAPACIDAD DE PAGO</h1>
+      <span class="badge-modo">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path
+            d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
+          />
+        </svg>
+        Modo edición
+      </span>
+    </div>
+    <app-cabecera
+      [numeroCaso]="numeroCaso()"
+      [tipoIdentificacion]="tipoIdentificacionSeleccionado()"
+    ></app-cabecera>
+
+    <app-actividad-ingreso
+      [numeroCaso]="numeroCaso()"
+      (tipoIdentificacionChange)="tipoIdentificacionSeleccionado.set($event)"
+    ></app-actividad-ingreso>
+
+    <app-pie (decisionAnalistaChange)="onDecisionAnalistaChange($event)"></app-pie>
+
+    <app-barra-acciones
+      [deshabilitado]="!puedeEnviar()"
+      [puedeCerrarCaso]="puedeCerrarCaso()"
+      (onEnviar)="enviarInformacion()"
+      (cerrarCaso)="cerrarCaso()"
+    ></app-barra-acciones>
+  </div>
+}

@@ -1,0 +1,122 @@
+<div class="cabecera-wrapper">
+  <mat-accordion>
+    <mat-expansion-panel [expanded]="true">
+      <mat-expansion-panel-header>
+        <mat-panel-title class="titulo-panel"> INFORMACIÓN GENERAL </mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <div class="cabecera-grid">
+        <!-- Columna Izquierda -->
+        <div class="columna">
+          @if (numeroCaso) {
+            <div class="campo">
+              <span class="label">NÚMERO DE CASO</span>
+              <span class="valor valor-caso-azul">#{{ numeroCaso }}</span>
+            </div>
+          }
+          <div class="campo">
+            <span class="label">USUARIO</span>
+            <span>{{ authService.etiquetaUsuario() }}</span>
+          </div>
+          <div class="campo">
+            <span class="label">FECHA</span>
+            <span class="valor">{{ fecha }}</span>
+          </div>
+          <div class="campo">
+            <span class="label">TIPO IDENTIFICACIÓN</span>
+            <span class="valor">{{ tipoIdentificacion }}</span>
+          </div>
+          <div class="campo">
+            <span class="label">IDENTIFICACIÓN</span>
+            <span class="valor">{{ identificacion }}</span>
+          </div>
+          <div class="campo">
+            <span class="label">NOMBRE</span>
+            <span class="valor">{{ nombre }}</span>
+          </div>
+        </div>
+
+        <!-- Columna Derecha  -->
+        <div class="columna">
+          <div class="campo-archivo">
+            <span class="label-archivo">Respaldo</span>
+
+            <input
+              #fileInput
+              type="file"
+              hidden
+              accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.zip,.rar"
+              (change)="onArchivoSeleccionado($event)"
+            />
+
+            <div
+              class="upload-box"
+              [class.has-file]="!!nombreArchivo"
+              [class.disabled]="soloLectura"
+              (click)="!soloLectura && !nombreArchivo && fileInput.click()"
+            >
+              @if (!nombreArchivo) {
+                <div class="upload-placeholder">
+                  <div class="upload-icon-circle">
+                    <mat-icon>cloud_upload</mat-icon>
+                  </div>
+                  <div class="upload-textos">
+                    <span class="upload-titulo">Adjuntar documento</span>
+                    <span class="upload-subtitulo">PDF, Imagen, Word o Excel</span>
+                  </div>
+                </div>
+              } @else {
+                <div class="file-loaded">
+                  <div class="file-icon-badge">
+                    <mat-icon>description</mat-icon>
+                  </div>
+                  <div class="file-info">
+                    <span class="file-name" [title]="nombreArchivo">{{ nombreArchivo }}</span>
+                    <span class="file-status">
+                      {{ soloLectura ? 'Archivo adjunto' : 'Listo para enviar' }}
+                    </span>
+                  </div>
+
+                  @if (!soloLectura) {
+                    <div class="file-actions">
+                      <button
+                        mat-icon-button
+                        type="button"
+                        class="btn-accion-icono"
+                        title="Cambiar archivo"
+                        (click)="fileInput.click()"
+                      >
+                        <mat-icon>swap_horiz</mat-icon>
+                      </button>
+                      <button
+                        mat-icon-button
+                        type="button"
+                        class="btn-accion-icono btn-eliminar"
+                        title="Quitar archivo"
+                        (click)="limpiarArchivo(fileInput)"
+                      >
+                        <mat-icon>delete_outline</mat-icon>
+                      </button>
+                    </div>
+                  } @else if (urlArchivoBizagi) {
+                    <div class="file-actions">
+                      <button
+                        mat-icon-button
+                        type="button"
+                        class="btn-accion-icono"
+                        title="Descargar respaldo"
+                        (click)="descargarArchivo($event)"
+                      >
+                        <mat-icon>download</mat-icon>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-expansion-panel>
+  </mat-accordion>
+</div>

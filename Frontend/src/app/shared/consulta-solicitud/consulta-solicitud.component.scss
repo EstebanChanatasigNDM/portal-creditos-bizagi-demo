@@ -1,0 +1,103 @@
+.consulta-container {
+  margin: 1rem 0 1.25rem 0;
+  padding: 1rem 1.25rem;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.campo-solicitud {
+  flex: 1;
+  min-width: 260px;
+  max-width: 420px;
+}
+
+.btn-traer {
+  height: 48px;
+  padding: 0 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 8px;
+  --mdc-filled-button-container-color: #0f172a;
+  --mdc-filled-button-label-text-color: #ffffff;
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+
+  mat-icon {
+    margin-right: 0.5rem;
+  }
+
+  &:hover {
+    background-color: #1e293b !important;
+  }
+}
+
+.cabecera-solicitud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 16px;
+  background-color: #ffffff;
+  border-radius: 8px;
+}
+
+.badge-caso-azul {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: #e3f2fd; // Fondo azul claro
+  border: 1px solid #90caf9; // Borde azul suave
+  border-radius: 8px;
+  color: #0d47a1; // Texto e ícono azul
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: #1565c0;
+  }
+
+  .etiqueta {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .valor {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+}
+
+.panel-caso-azul {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background-color: #e3f2fd;
+  border: 1px solid #90caf9;
+  border-left: 4px solid #1565c0;
+  border-radius: 6px;
+  color: #0d47a1;
+  font-size: 0.95rem;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: #1565c0;
+  }
+
+  strong {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+}

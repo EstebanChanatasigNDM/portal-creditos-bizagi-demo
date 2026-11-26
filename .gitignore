@@ -1,0 +1,7 @@
+node_modules/
+.angular/
+dist/
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user

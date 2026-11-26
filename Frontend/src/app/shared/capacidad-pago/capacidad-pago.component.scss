@@ -1,0 +1,33 @@
+.capacidad-wrapper {
+  margin-bottom: 1.5rem;
+}
+
+.titulo-panel {
+  font-weight: 600;
+  color: #1e293b;
+  letter-spacing: 0.03em;
+  font-size: 0.95rem;
+}
+
+.capacidad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  padding-top: 0.75rem;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1024px) {
+  .capacidad-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .capacidad-grid {
+    grid-template-columns: 1fr;
+  }
+}

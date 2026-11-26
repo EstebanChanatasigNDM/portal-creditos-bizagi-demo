@@ -1,0 +1,70 @@
+.inicio-wrapper {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+}
+
+.inicio-card {
+  width: 100%;
+  max-width: 520px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+
+  h2 {
+    margin: 0.75rem 0 0.5rem 0;
+    color: #0f172a;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .subtitulo {
+    margin: 0 0 2rem 0;
+    color: #475569;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
+.icono-header {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background-color: #dcfce7;
+  color: #15803d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  mat-icon {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.btn-crear-caso {
+  height: 48px;
+  padding: 0 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 8px;
+  --mdc-filled-button-container-color: #15803d;
+  --mdc-filled-button-label-text-color: #ffffff;
+  background-color: #15803d !important;
+  color: #ffffff !important;
+
+  mat-icon {
+    margin-right: 0.5rem;
+  }
+
+  &:hover {
+    background-color: #166534 !important;
+  }
+}

@@ -1,0 +1,62 @@
+<div class="formulario-contenedor modo-lectura">
+  <div class="banner-actividad banner-aprobador">
+    <h1>REVISAR Y APROBAR</h1>
+    <span class="badge-solo-lectura">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <path
+          d="M20 19.59V8l-6-6H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c.45 0 .85-.15 1.19-.4l-4.43-4.43c-.8.52-1.74.83-2.76.83-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5c0 1.02-.31 1.96-.83 2.75L20 19.59zM9 13c0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3-3 1.34-3 3z"
+        />
+      </svg>
+      Modo Revisión
+    </span>
+  </div>
+
+  <app-cabecera
+    tituloBanner="REVISAR Y APROBAR CAPACIDAD DE PAGO"
+    [soloLectura]="true"
+  ></app-cabecera>
+  <app-consulta-solicitud
+    [bloqueado]="casoFinalizado()"
+    (onTraer)="traerInformacion($event)"
+  ></app-consulta-solicitud>
+  <app-actividad-ingreso [soloLectura]="true"></app-actividad-ingreso>
+  <app-pie
+    [esAprobador]="true"
+    [bloqueado]="casoFinalizado()"
+    (decisionAprobadorChange)="onDecisionAprobadorChange($event)"
+  ></app-pie>
+  @if (!casoFinalizado()) {
+    <app-barra-acciones
+      [esAprobador]="true"
+      [deshabilitado]="!puedeAprobar()"
+      [puedeCerrarCaso]="puedeCerrarCaso()"
+      (onEnviar)="aprobarCaso()"
+      (cerrarCaso)="cerrarCaso()"
+    ></app-barra-acciones>
+  }
+</div>
+
+<ng-template #dialogAprobado>
+  <div class="modal-aprobado">
+    <div class="modal-icono" [class.icono-devuelto]="!fueAprobadoModal()">
+      <mat-icon>{{ fueAprobadoModal() ? 'check_circle' : 'reply' }}</mat-icon>
+    </div>
+    <h2 class="modal-titulo">
+      {{ fueAprobadoModal() ? 'Caso aprobado' : 'Caso devuelto al analista' }}
+    </h2>
+    <p class="modal-mensaje">
+      @if (fueAprobadoModal()) {
+        El caso <strong>#{{ numeroCasoAprobado() }}</strong> ha sido aprobado y cerrado
+        correctamente.
+      } @else {
+        El caso <strong>#{{ numeroCasoAprobado() }}</strong> ha sido devuelto al analista para su
+        revisión.
+      }
+    </p>
+    <div class="modal-acciones">
+      <button mat-flat-button type="button" class="btn-modal-aceptar" mat-dialog-close>
+        Aceptar
+      </button>
+    </div>
+  </div>
+</ng-template>

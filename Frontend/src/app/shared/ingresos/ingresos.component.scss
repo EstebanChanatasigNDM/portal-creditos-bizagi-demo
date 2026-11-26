@@ -1,0 +1,96 @@
+.ingresos-wrapper {
+  margin-bottom: 1.5rem;
+}
+
+.titulo-panel {
+  font-weight: 600;
+  color: #1e293b;
+  letter-spacing: 0.03em;
+  font-size: 0.95rem;
+}
+
+.fila-registro {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.2fr 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding-top: 0.75rem;
+  margin-bottom: 1.25rem;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.btn-agregar {
+  --mdc-filled-button-container-color: #15803d;
+  --mdc-filled-button-label-text-color: #ffffff;
+  background-color: #15803d !important;
+  color: #ffffff !important;
+  height: 52px;
+  border-radius: 8px;
+  font-weight: 600;
+
+  &:hover {
+    background-color: #166534 !important;
+  }
+}
+
+.tabla-container {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.tabla-actividades {
+  width: 100%;
+
+  th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+  }
+
+  td {
+    color: #0f172a;
+    font-size: 0.875rem;
+  }
+
+  .col-acciones {
+    width: 80px;
+    text-align: center;
+  }
+}
+
+.estado-vacio {
+  padding: 1.5rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.9rem;
+  background-color: #f8fafc;
+}
+
+.resumen-financiero {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1024px) {
+  .fila-registro {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .resumen-financiero {
+    grid-template-columns: 1fr;
+  }
+}

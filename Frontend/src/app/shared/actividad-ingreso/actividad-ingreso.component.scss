@@ -1,0 +1,94 @@
+.actividad-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.tab-body {
+  padding: 1.5rem;
+  background-color: #f8fafc;
+}
+.acciones-datos-generales {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.datos-generales-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+
+  &.una-columna {
+    grid-template-columns: 1fr;
+    max-width: 50%;
+  }
+}
+
+.titulo-panel {
+  font-weight: 600;
+  color: #1e293b;
+  letter-spacing: 0.03em;
+  font-size: 0.95rem;
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 0.75rem;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.readonly-group {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.campo-lectura {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.875rem;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .label {
+    color: #64748b;
+    font-weight: 500;
+    font-size: 0.8rem;
+  }
+
+  .valor {
+    color: #0f172a;
+    font-weight: 500;
+  }
+}
+
+.placeholder-text {
+  color: #64748b;
+  font-size: 0.95rem;
+  margin: 1rem 0;
+}
+
+/* Responsivo para pantallas pequeñas */
+@media (max-width: 900px) {
+  .datos-generales-grid,
+  .datos-generales-grid.una-columna {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+  }
+}

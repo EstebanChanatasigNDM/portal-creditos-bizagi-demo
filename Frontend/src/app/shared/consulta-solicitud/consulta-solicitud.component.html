@@ -1,0 +1,23 @@
+<div class="consulta-container">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-solicitud">
+    <mat-label>Número de Caso</mat-label>
+    <input
+      matInput
+      type="text"
+      [formControl]="solicitudControl"
+      placeholder="Ej. 100"
+      (keyup.enter)="traer()"
+      required
+    />
+    @if (solicitudControl.hasError('required') && solicitudControl.touched) {
+      <mat-error>El número de CASO es obligatorio.</mat-error>
+    }
+  </mat-form-field>
+
+  @if (!bloqueado) {
+    <button mat-flat-button type="button" class="btn-traer" (click)="traer()">
+      <mat-icon>cloud_download</mat-icon>
+      <span>CONSULTAR INFORMACIÓN</span>
+    </button>
+  }
+</div>

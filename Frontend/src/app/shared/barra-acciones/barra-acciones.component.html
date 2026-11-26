@@ -1,0 +1,22 @@
+<div class="barra-acciones-container">
+  <button
+    mat-flat-button
+    type="button"
+    class="btn-accion btn-enviar"
+    [disabled]="deshabilitado"
+    (click)="!deshabilitado && onEnviar.emit()"
+  >
+    <mat-icon>{{ esAprobador ? 'check_circle' : 'send' }}</mat-icon>
+    <span>{{ esAprobador ? 'APROBAR' : 'ENVIAR A APROBADOR' }}</span>
+  </button>
+
+  <button
+    mat-flat-button
+    color="warn"
+    type="button"
+    [disabled]="!puedeCerrarCaso"
+    (click)="puedeCerrarCaso && cerrarCaso.emit()"
+  >
+    SIGUIENTE
+  </button>
+</div>

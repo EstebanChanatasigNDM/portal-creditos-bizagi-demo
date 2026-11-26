@@ -1,0 +1,42 @@
+<div class="login-container">
+  <div class="login-card">
+    <h2>Iniciar Sesión</h2>
+    <p class="subtitle">Portal de Trámites</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="iniciarSesion()">
+      
+      <div class="form-group">
+        <label for="usuario">Usuario</label>
+        <input 
+          id="usuario" 
+          type="text" 
+          formControlName="usuario" 
+          placeholder="Ej: dominio\usuario o email"
+          autocomplete="username">
+        
+        @if(loginForm.get('usuario')?.invalid && loginForm.get('usuario')?.touched) {
+          <span class="error-text">El usuario es requerido.</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <input 
+          id="password" 
+          type="password" 
+          formControlName="password" 
+          placeholder="Ingresa tu contraseña"
+          autocomplete="current-password">
+          
+        @if(loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+          <span class="error-text">La contraseña es requerida.</span>
+        }
+      </div>
+
+      <button type="submit" [disabled]="loginForm.invalid" class="btn-login">
+        Ingresar
+      </button>
+      
+    </form>
+  </div>
+</div>
