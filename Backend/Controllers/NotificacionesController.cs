@@ -37,12 +37,13 @@ public class NotificacionesController : ControllerBase
     {
         var trackingId = Guid.NewGuid().ToString("N");
         var idCasoLimpio = request.IdCaso.Trim();
+        var etapaLimpia = request.Etapa.Trim().ToUpperInvariant();
 
         NotificacionRequest? notificacion;
 
         try
         {
-            // 1. Descifrar en memoria verificando el sello (tag) y vinculando idCaso (AAD)
+            // 1. Descifrar en memoria verificando el sello (tag) y vinculando idCaso
             var jsonPlano = _cryptoService.Descifrar(
                 request.Iv,
                 request.Ciphertext,
@@ -53,7 +54,7 @@ public class NotificacionesController : ControllerBase
         }
         catch (CryptographicException)
         {
-            // Error controlado: nunca exponer detalles criptográficos ni datos sensibles
+            // Error controlado
             _logger.LogWarning(
                 "Fallo de descifrado o integridad AES-256-GCM. TrackingId: {TrackingId} | Caso: {IdCaso}",
                 trackingId,
@@ -88,8 +89,10 @@ public class NotificacionesController : ControllerBase
             });
         }
 
-        // 2. Reconstruir el IdCaso desde el sobre autenticado y validar el modelo completo
+        // 2. Reconstruir metadatos desde el sobre autenticado y validar el modelo completo
         notificacion.IdCaso = idCasoLimpio;
+        notificacion.Etapa = etapaLimpia;
+        notificacion.Aprobado = request.Aprobado;
 
         var erroresValidacion = new List<ValidationResult>();
         var contextoValidacion = new ValidationContext(notificacion);
@@ -113,11 +116,13 @@ public class NotificacionesController : ControllerBase
             });
         }
 
-        // 3. Despachar el envío en segundo plano para no bloquear Bizagi (202 Accepted)
+        // 3. Hacer el envío en segundo plano para no bloquear Bizagi (202 Accepted)
         _logger.LogInformation(
-            "Notificación encolada para envío. TrackingId: {TrackingId} | Caso: {IdCaso}",
+            "Notificación encolada para envío. TrackingId: {TrackingId} | Caso: {IdCaso} | Etapa: {Etapa} | Aprobado: {Aprobado}",
             trackingId,
-            idCasoLimpio);
+            idCasoLimpio,
+            etapaLimpia,
+            request.Aprobado);
 
         _ = Task.Run(async () =>
         {

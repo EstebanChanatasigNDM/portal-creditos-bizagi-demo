@@ -5,13 +5,17 @@
       <div class="tab-body">
         <!-- Botone de Datos Generales -->
 
+      <!-- Acción de sincronización de catálogos -->
         @if (!soloLectura) {
           <div class="acciones-datos-generales">
-            <button mat-flat-button type="button" (click)="guardarInformacion()">
-              Guardar Información
-            </button>
-            <button mat-flat-button type="button" (click)="calificarVerInforme()">
-              Calificar / Ver Informe
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="actualizandoCatalogos"
+              (click)="actualizarCatalogos()"
+            >
+              <mat-icon>{{ actualizandoCatalogos ? 'hourglass_top' : 'sync' }}</mat-icon>
+              <span>{{ actualizandoCatalogos ? 'Actualizando...' : 'Actualizar Catálogos' }}</span>
             </button>
           </div>
         }
@@ -28,7 +32,7 @@
                 <mat-panel-title class="titulo-panel">DEUDOR</mat-panel-title>
               </mat-expansion-panel-header>
 
-             <div class="form-grid">
+              <div class="form-grid">
                 <!-- <mat-form-field appearance="outline" subscriptSizing="dynamic">
                   <mat-label>Tipo de Originación</mat-label>
                   <mat-select formControlName="tipoOriginacion">
@@ -46,7 +50,7 @@
                     }
                   </mat-select>
                 </mat-form-field>-->
-                
+
                 <mat-form-field appearance="outline" subscriptSizing="dynamic">
                   <mat-label>Tipo Identificación</mat-label>
                   <mat-select formControlName="tipoIdentificacion">
@@ -72,6 +76,22 @@
                 <mat-form-field appearance="outline" subscriptSizing="dynamic">
                   <mat-label>Apellidos</mat-label>
                   <input matInput formControlName="apellidos" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Email:</mat-label>
+                  <input
+                    matInput
+                    type="email"
+                    formControlName="email"
+                    placeholder="ejemplo@correo.com"
+                    required
+                  />
+                  @if (datosGeneralesForm.get('email')?.hasError('required')) {
+                    <mat-error>El email es obligatorio.</mat-error>
+                  } @else if (datosGeneralesForm.get('email')?.hasError('email')) {
+                    <mat-error>Ingresa un email válido.</mat-error>
+                  }
                 </mat-form-field>
 
                 <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -121,26 +141,6 @@
                     }
                   </mat-select>
                 </mat-form-field>
-
-                <!-- Campos de solo lectura -->
-                <div class="readonly-group">
-                  <div class="campo-lectura">
-                    <span class="label">SEGMENTO CLIENTE</span>
-                    <span class="valor">{{
-                      datosGeneralesForm.get('segmentoCliente')?.value || '—'
-                    }}</span>
-                  </div>
-                  <div class="campo-lectura">
-                    <span class="label">ESTADO</span>
-                    <span class="valor">{{ datosGeneralesForm.get('estado')?.value || '—' }}</span>
-                  </div>
-                  <div class="campo-lectura">
-                    <span class="label">SECUENCIAL</span>
-                    <span class="valor">{{
-                      datosGeneralesForm.get('secuencial')?.value || '—'
-                    }}</span>
-                  </div>
-                </div>
               </div>
             </mat-expansion-panel>
           </mat-accordion>
@@ -203,15 +203,6 @@
                       }
                     </mat-select>
                   </mat-form-field>
-
-                  <div class="readonly-group">
-                    <div class="campo-lectura">
-                      <span class="label">SEGMENTO CLIENTE</span>
-                      <span class="valor">{{
-                        datosGeneralesForm.get('conyugeSegmentoCliente')?.value || '—'
-                      }}</span>
-                    </div>
-                  </div>
                 </div>
               </mat-expansion-panel>
             </mat-accordion>

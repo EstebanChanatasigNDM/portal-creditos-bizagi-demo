@@ -1,4 +1,8 @@
 using System.Text.Json.Serialization;
+using System.ComponentModel.DataAnnotations;
+
+
+
 
 namespace Backend.Models;
 
@@ -19,6 +23,11 @@ public class AvanzarCasoRequestDto
 
     [JsonPropertyName("apellidos")]
     public string Apellidos { get; set; } = string.Empty;
+
+    [JsonPropertyName("email")]
+    [Required(ErrorMessage = "El correo electrónico es obligatorio.")]
+    [EmailAddress(ErrorMessage = "El formato del correo electrónico no es válido.")]
+    public string Email { get; set; } = string.Empty;
 
     [JsonPropertyName("ingresos")]
     public decimal Ingresos { get; set; }
@@ -82,6 +91,9 @@ public class CasoDetalleResponseDto
 
     [JsonPropertyName("apellidos")]
     public string Apellidos { get; set; } = string.Empty;
+    
+    [JsonPropertyName("email")]
+    public string Email { get; set; } = string.Empty;
 
     [JsonPropertyName("ingresos")]
     public decimal Ingresos { get; set; }

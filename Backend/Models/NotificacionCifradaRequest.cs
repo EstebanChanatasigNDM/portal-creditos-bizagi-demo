@@ -15,4 +15,11 @@ public class NotificacionCifradaRequest
 
     [Required(ErrorMessage = "El tag de autenticación (tag) es obligatorio.")]
     public string Tag { get; set; } = string.Empty;
+
+    [Required]
+    [RegularExpression("^(ANALISTA|APROBADOR)$", ErrorMessage = "La etapa debe ser ANALISTA o APROBADOR.")]
+    public string Etapa { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "El campo aprobado es obligatorio.")]
+    public bool? Aprobado { get; set; }
 }

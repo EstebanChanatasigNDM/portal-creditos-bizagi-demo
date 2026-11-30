@@ -262,6 +262,7 @@ public class BizagiService
             new() { Xpath = "Credito.Cliente.Apellidos", Value = datos.Apellidos },
             new() { Xpath = "Credito.Cliente.Nombres", Value = datos.Nombres },
             new() { Xpath = "Credito.Cliente.Identificacion", Value = datos.Identificacion },
+            new() { Xpath = "Credito.Cliente.SEmail", Value = datos.Email.Trim() },
             new() { Xpath = "Credito.Cliente.Ingresos", Value = datos.Ingresos },
             new() { Xpath = "Credito.Cliente.Egresos", Value = datos.Egresos },
             new() { Xpath = "Credito.Cliente.Total", Value = datos.Total },
@@ -292,6 +293,7 @@ public class BizagiService
         return lista;
     }
 
+    //mapear valores para el aprobador
     private static CasoDetalleResponseDto MapearCasoDetalle(string rawJson)
     {
         using var doc = JsonDocument.Parse(rawJson);
@@ -316,6 +318,7 @@ public class BizagiService
             TipoIdentificacion = ObtenerIntNullable(parametros, "Cliente.TipoIdentificacion.Codigo"),
             EstadoCivil = ObtenerIntNullable(parametros, "Cliente.EstadoCivil.Codigo"),
             Identificacion = ObtenerString(parametros, "Cliente.Identificacion") ?? string.Empty,
+            Email = ObtenerString(parametros, "Cliente.SEmail") ?? string.Empty,
             Nombres = ObtenerString(parametros, "Cliente.Nombres") ?? string.Empty,
             Apellidos = ObtenerString(parametros, "Cliente.Apellidos") ?? string.Empty,
             Ingresos = ObtenerDecimal(parametros, "Cliente.Ingresos"),

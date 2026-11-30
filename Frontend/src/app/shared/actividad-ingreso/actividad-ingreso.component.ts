@@ -1,6 +1,7 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 
 // Módulos de Angular Material
 import { MatTabsModule } from '@angular/material/tabs';
@@ -9,9 +10,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+
 import { IngresosComponent } from '../ingresos/ingresos.component';
 import { CapacidadPagoComponent } from '../capacidad-pago/capacidad-pago.component';
-import { CatalogosService, CatalogoOpcion } from '../../services/catalogos.service';
+import {
+  CatalogosService,
+  CatalogoOpcion,
+  CatalogosResponse,
+} from '../../services/catalogos.service';
 
 @Component({
   selector: 'app-actividad-ingreso',
@@ -25,6 +33,8 @@ import { CatalogosService, CatalogoOpcion } from '../../services/catalogos.servi
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
+    MatIconModule,
+    MatSnackBarModule,
     IngresosComponent,
     CapacidadPagoComponent,
   ],
@@ -34,12 +44,14 @@ import { CatalogosService, CatalogoOpcion } from '../../services/catalogos.servi
 export class ActividadIngresoComponent implements OnInit {
   private fb = inject(FormBuilder);
   private catalogosService = inject(CatalogosService);
+  private snackBar = inject(MatSnackBar);
   private _soloLectura = false;
 
   datosGeneralesForm: FormGroup;
 
   tiposIdentificacion: CatalogoOpcion[] = [];
   estadosCiviles: CatalogoOpcion[] = [];
+  actualizandoCatalogos = false;
 
   @Input() numeroCaso: string | null = null;
   @Output() tipoIdentificacionChange = new EventEmitter<string>();
@@ -74,18 +86,6 @@ export class ActividadIngresoComponent implements OnInit {
     'GALÁPAGOS',
     'ORELLANA',
   ];
-  /*tiposProducto = [
-    'DTA NO RESIDENCIAL',
-    'TARJETA CRÉDITO',
-    'CRÉDITO PARA EMPLEADOS',
-    'CRÉDITO CONSUMO DTA SIN GARANTE',
-    'CRÉDITO CONSUMO DTA CON GARANTE',
-    'CRÉDITO CONSUMO CON GARANTÍA HIPOTECARIA',
-    'CRÉDITO COMERCIAL',
-    'CRÉDITO PHV TERRENO',
-    'CRÉDITO PHV VIVIENDA',
-  ];*/
-
   tiposProducto = [
     'TARJETA CRÉDITO',
     'CRÉDITO AUTOMOTRIZ',
@@ -107,12 +107,11 @@ export class ActividadIngresoComponent implements OnInit {
   constructor() {
     this.datosGeneralesForm = this.fb.group({
       // --- DEUDOR ---
-      //tipoOriginacion: ['', Validators.required],
-     // canalIngreso: ['', Validators.required],
       tipoIdentificacion: [null as number | null, Validators.required],
       identificacion: ['', Validators.required],
       nombres: ['', Validators.required],
       apellidos: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
       estadoCivil: [null as number | null, Validators.required],
       nivelInstruccion: ['', Validators.required],
       tipoActividad: ['', Validators.required],
@@ -121,6 +120,7 @@ export class ActividadIngresoComponent implements OnInit {
       segmentoCliente: [{ value: 'PERSONA CLUSTER 1', disabled: true }],
       estado: [{ value: '', disabled: true }],
       secuencial: [{ value: '001', disabled: true }],
+      // --- CÓNYUGE ---
       conyugeTipoIdentificacion: [
         { value: null as number | null, disabled: true },
         Validators.required,
@@ -137,10 +137,7 @@ export class ActividadIngresoComponent implements OnInit {
 
   ngOnInit(): void {
     this.catalogosService.obtenerCatalogos().subscribe({
-      next: (res) => {
-        this.tiposIdentificacion = res.tiposIdentificacion;
-        this.estadosCiviles = res.estadosCiviles;
-      },
+      next: (res) => this.aplicarCatalogos(res),
       error: (err) => console.error('Error al cargar catálogos:', err),
     });
 
@@ -148,9 +145,63 @@ export class ActividadIngresoComponent implements OnInit {
       const opcion = this.tiposIdentificacion.find((t) => t.codigo === codigo);
       this.tipoIdentificacionChange.emit(opcion?.descripcion ?? '');
     });
+
     this.datosGeneralesForm.get('estadoCivil')?.valueChanges.subscribe(() => {
       this.actualizarEstadoControlesConyuge();
     });
+  }
+
+  actualizarCatalogos(): void {
+    if (this.actualizandoCatalogos) return;
+
+    this.actualizandoCatalogos = true;
+
+    this.catalogosService
+      .refrescarCatalogos()
+      .pipe(finalize(() => (this.actualizandoCatalogos = false)))
+      .subscribe({
+        next: (res) => {
+          this.aplicarCatalogos(res);
+          this.snackBar.open('Catálogos actualizados desde Bizagi.', 'Cerrar', {
+            duration: 3000,
+          });
+        },
+        error: (err) => {
+          console.error('Error al actualizar catálogos:', err);
+          this.snackBar.open('No se pudieron actualizar los catálogos.', 'Cerrar', {
+            duration: 4000,
+          });
+        },
+      });
+  }
+
+  private aplicarCatalogos(res: CatalogosResponse): void {
+    this.tiposIdentificacion = res.tiposIdentificacion ?? [];
+    this.estadosCiviles = res.estadosCiviles ?? [];
+
+    // Limpiar selección solo si el código elegido dejó de existir en Bizagi
+    this.sincronizarControlCatalogo('tipoIdentificacion', this.tiposIdentificacion);
+    this.sincronizarControlCatalogo('conyugeTipoIdentificacion', this.tiposIdentificacion);
+    this.sincronizarControlCatalogo('estadoCivil', this.estadosCiviles);
+
+    // Actualizar descripción hacia la cabecera y estado de campos del cónyuge
+    const codigoTipoId = this.datosGeneralesForm.get('tipoIdentificacion')?.value;
+    const opcionTipoId = this.tiposIdentificacion.find((t) => t.codigo === codigoTipoId);
+    this.tipoIdentificacionChange.emit(opcionTipoId?.descripcion ?? '');
+
+    this.actualizarEstadoControlesConyuge();
+  }
+
+  private sincronizarControlCatalogo(nombreControl: string, opciones: CatalogoOpcion[]): void {
+    const control = this.datosGeneralesForm.get(nombreControl);
+    const valorActual = control?.value;
+
+    if (valorActual !== null && valorActual !== undefined) {
+      const sigueExistiendo = opciones.some((op) => op.codigo === valorActual);
+      if (!sigueExistiendo) {
+        control?.setValue(null, { emitEvent: false });
+      }
+    }
   }
 
   @Input() set soloLectura(valor: boolean) {
@@ -159,7 +210,6 @@ export class ActividadIngresoComponent implements OnInit {
       this.datosGeneralesForm.disable({ emitEvent: false });
     } else {
       this.datosGeneralesForm.enable({ emitEvent: false });
-      // Mantiene bloqueados los campos informativos fijos y reevalúa cónyuge
       this.datosGeneralesForm.get('segmentoCliente')?.disable({ emitEvent: false });
       this.datosGeneralesForm.get('estado')?.disable({ emitEvent: false });
       this.datosGeneralesForm.get('secuencial')?.disable({ emitEvent: false });
@@ -172,7 +222,6 @@ export class ActividadIngresoComponent implements OnInit {
     return this._soloLectura;
   }
 
-  //
   get mostrarConyuge(): boolean {
     const codigoEstado = this.datosGeneralesForm.get('estadoCivil')?.value;
     return [2, 3].includes(codigoEstado);
@@ -192,25 +241,21 @@ export class ActividadIngresoComponent implements OnInit {
     }
   }
 
-  guardarInformacion() {
-    if (this.datosGeneralesForm.invalid) {
-      this.datosGeneralesForm.markAllAsTouched();
-    }
-  }
-
   obtenerDatosDeudor(): {
     nombres: string;
     apellidos: string;
+    email: string;
     identificacion: string;
     estadoCivil: number | null;
     tipoIdentificacion: number | null;
   } {
-    const { nombres, apellidos, identificacion, estadoCivil, tipoIdentificacion } =
+    const { nombres, apellidos, email, identificacion, estadoCivil, tipoIdentificacion } =
       this.datosGeneralesForm.getRawValue();
 
     return {
       nombres: (nombres ?? '').trim(),
       apellidos: (apellidos ?? '').trim(),
+      email: (email ?? '').trim(),
       identificacion: (identificacion ?? '').trim(),
       estadoCivil: estadoCivil ?? null,
       tipoIdentificacion: tipoIdentificacion ?? null,
@@ -252,6 +297,7 @@ export class ActividadIngresoComponent implements OnInit {
     identificacion: string;
     nombres: string;
     apellidos: string;
+    email: string;
     tipoIdentificacion?: number | null;
     estadoCivil?: number | null;
     ingresos: number;
@@ -268,6 +314,7 @@ export class ActividadIngresoComponent implements OnInit {
       identificacion: datos.identificacion,
       nombres: datos.nombres,
       apellidos: datos.apellidos,
+      email: datos.email ?? '',
       tipoIdentificacion: datos.tipoIdentificacion ?? null,
       estadoCivil: datos.estadoCivil ?? null,
     });
@@ -277,7 +324,6 @@ export class ActividadIngresoComponent implements OnInit {
   }
 
   validarFormularioCompleto(): { valido: boolean; seccionesFaltantes: string[] } {
-
     const seccionesFaltantes: string[] = [];
 
     this.datosGeneralesForm.markAllAsTouched();
@@ -298,9 +344,5 @@ export class ActividadIngresoComponent implements OnInit {
       valido: seccionesFaltantes.length === 0,
       seccionesFaltantes,
     };
-  }
-
-  calificarVerInforme() {
-    //
   }
 }

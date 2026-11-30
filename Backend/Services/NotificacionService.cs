@@ -25,14 +25,55 @@ public class NotificacionService
         _logger = logger;
     }
 
+    private sealed record PlantillaEstado(
+        string AsuntoEstado,
+        string Etiqueta,
+        string MensajePrincipal,
+        string ColorTexto,
+        string ColorFondo,
+        string ColorBorde);
+
+    private static PlantillaEstado ResolverPlantilla(string etapa, bool aprobado) =>
+        (etapa.Trim().ToUpperInvariant(), aprobado) switch
+        {
+            ("ANALISTA", true) => new(
+                "En proceso de aprobación",
+                "EN PROCESO DE APROBACIÓN",
+                "Le informamos que su caso está en estado de aprobación. Su solicitud ha superado el preanálisis y fue enviada a aprobación.",
+                "#1565c0", "#e8f1fb", "#bbdefb"),
+
+            ("ANALISTA", false) => new(
+                "Solicitud negada",
+                "NEGADO POR EL ANALISTA DE CRÉDITO",
+                "Le informamos que su solicitud de crédito ha sido negada por el analista de crédito.",
+                "#c62828", "#fdecea", "#f5c2c0"),
+
+            ("APROBADOR", true) => new(
+                "Solicitud aprobada",
+                "SOLICITUD APROBADA",
+                "Nos complace informarle que su solicitud de crédito fue aprobada satisfactoriamente.",
+                "#00693c", "#e3f3ea", "#b7e4c7"),
+
+            ("APROBADOR", false) => new(
+                "Caso devuelto para ajustes",
+                "DEVUELTO AL ANALISTA",
+                "Le informamos que su caso fue devuelto al analista de crédito para realizar ajustes. Le notificaremos nuevamente cuando continúe el proceso.",
+                "#b45309", "#fef3c7", "#fcd34d"),
+
+            _ => throw new InvalidOperationException($"Combinación de etapa/estado no soportada: {etapa} / {aprobado}")
+        };
+
     public async Task EnviarCorreoAsync(
+
         NotificacionRequest request,
         string trackingId,
         CancellationToken cancellationToken = default)
     {
         var idCasoLimpio = request.IdCaso.Trim();
         var identificacionLimpia = request.Identificacion.Trim();
-        var asuntoFinal = $"{idCasoLimpio} - Solicitud de crédito - {identificacionLimpia}";
+        var aprobado = request.Aprobado == true;
+        var plantilla = ResolverPlantilla(request.Etapa, aprobado);
+        var asuntoFinal = $"{idCasoLimpio} - {plantilla.AsuntoEstado} - {identificacionLimpia}";
 
         var remitenteCorreo = _options.RemitenteCorreo.Trim();
         var remitente = new MailboxAddress(_options.RemitenteNombre, remitenteCorreo);
@@ -40,8 +81,10 @@ public class NotificacionService
             ? remitente.Address.Split('@')[1]
             : "notificaciones.local";
 
-        var mensaje = new MimeMessage();
-        mensaje.MessageId = MimeUtils.GenerateMessageId(dominioRemitente);
+        var mensaje = new MimeMessage
+        {
+            MessageId = MimeUtils.GenerateMessageId(dominioRemitente)
+        };
         mensaje.Headers.Add("Auto-Submitted", "auto-generated");
         mensaje.From.Add(remitente);
         mensaje.To.Add(MailboxAddress.Parse(request.Destinatario.Trim()));
@@ -53,8 +96,8 @@ public class NotificacionService
         // Al incluir TextBody y HtmlBody, MailKit arma automáticamente multipart/alternative
         var bodyBuilder = new BodyBuilder
         {
-            TextBody = ConstruirCuerpoTexto(idCasoLimpio, nombreCompleto, filasDetalle),
-            HtmlBody = ConstruirCuerpoHtml(idCasoLimpio, nombreCompleto, filasDetalle)
+            TextBody = ConstruirCuerpoTexto(idCasoLimpio, nombreCompleto, plantilla, filasDetalle),
+            HtmlBody = ConstruirCuerpoHtml(idCasoLimpio, nombreCompleto, plantilla, filasDetalle)
         };
         mensaje.Body = bodyBuilder.ToMessageBody();
 
@@ -74,11 +117,12 @@ public class NotificacionService
         await client.SendAsync(mensaje, cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);
 
-        // Log limpio: solo metadatos, nunca correo, identificación, nombres ni montos
         _logger.LogInformation(
-            "Correo enviado correctamente. TrackingId: {TrackingId} | Caso: {IdCaso}",
+            "Correo enviado correctamente. TrackingId: {TrackingId} | Caso: {IdCaso} | Etapa: {Etapa} | Aprobado: {Aprobado}",
             trackingId,
-            idCasoLimpio);
+            idCasoLimpio,
+            request.Etapa,
+            aprobado);
     }
 
     private static string ObtenerNombreCompleto(NotificacionRequest request)
@@ -92,7 +136,7 @@ public class NotificacionService
 
     private static List<(string Etiqueta, string Valor, bool EsDestacado)> ObtenerFilasDetalle(NotificacionRequest request)
     {
-        //  Validación campos a futuro a integrar 
+        // Validación campos a futuro a integrar
         var filasDetalle = new List<(string Etiqueta, string Valor, bool EsDestacado)>();
 
         if (!string.IsNullOrWhiteSpace(request.Identificacion))
@@ -113,14 +157,16 @@ public class NotificacionService
     private static string ConstruirCuerpoTexto(
         string idCaso,
         string nombreCompleto,
+        PlantillaEstado plantilla,
         List<(string Etiqueta, string Valor, bool EsDestacado)> filasDetalle)
     {
         var sb = new StringBuilder();
         sb.AppendLine("Notificación de Solicitud de Crédito");
         sb.AppendLine($"Caso #{idCaso}");
+        sb.AppendLine($"Estado: {plantilla.Etiqueta}");
         sb.AppendLine();
         sb.AppendLine($"Estimado/a {nombreCompleto},");
-        sb.AppendLine("Le informamos que su solicitud de crédito se ha procesado. A continuación el detalle: ");
+        sb.AppendLine($"{plantilla.MensajePrincipal} A continuación el detalle:");
         sb.AppendLine();
 
         foreach (var (etiqueta, valor, _) in filasDetalle)
@@ -134,9 +180,9 @@ public class NotificacionService
     }
 
     private static string ConstruirCuerpoHtml(
-        
         string idCaso,
         string nombreCompleto,
+        PlantillaEstado plantilla,
         List<(string Etiqueta, string Valor, bool EsDestacado)> filasDetalle)
     {
         var nombreSeguro = WebUtility.HtmlEncode(nombreCompleto);
@@ -169,8 +215,12 @@ public class NotificacionService
                     </div>
 
                     <div style="padding: 24px; color: #2d3748; font-size: 14px; line-height: 1.6;">
+                        <div style="display: inline-block; padding: 6px 12px; margin-bottom: 16px; border-radius: 4px; background-color: {plantilla.ColorFondo}; border: 1px solid {plantilla.ColorBorde}; color: {plantilla.ColorTexto}; font-size: 12px; font-weight: 700; letter-spacing: 0.4px;">
+                            {WebUtility.HtmlEncode(plantilla.Etiqueta)}
+                        </div>
+
                         <p style="margin-top: 0;">Estimado/a <strong>{nombreSeguro}</strong>,</p>
-                        <p>Le informamos que su solicitud de crédito se ha procesado. A continuación el detalle:</p>
+                        <p>{WebUtility.HtmlEncode(plantilla.MensajePrincipal)} A continuación el detalle:</p>
 
                         <table style="border-collapse: collapse; width: 100%; margin: 20px 0; border: 1px solid #c6e2d0; border-radius: 6px; overflow: hidden;">
                             <thead>

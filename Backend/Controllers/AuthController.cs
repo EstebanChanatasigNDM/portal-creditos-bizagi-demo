@@ -12,7 +12,6 @@ namespace Backend.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IConfiguration _config;
-
     public AuthController(IConfiguration config) => _config = config;
 
     [HttpPost("login")]

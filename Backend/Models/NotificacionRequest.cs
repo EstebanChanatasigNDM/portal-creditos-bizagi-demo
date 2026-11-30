@@ -14,6 +14,13 @@ public class NotificacionRequest
     [Required(ErrorMessage = "La identificación es obligatoria.")]
     public string Identificacion { get; set; } = string.Empty;
 
+    [Required]
+    [RegularExpression("^(ANALISTA|APROBADOR)$", ErrorMessage = "La etapa debe ser ANALISTA o APROBADOR.")]
+    public string Etapa { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "El campo aprobado es obligatorio.")]
+    public bool? Aprobado { get; set; }
+
     //Datos de negocio 
     public string? Nombres { get; set; }
     public string? Apellidos { get; set; }

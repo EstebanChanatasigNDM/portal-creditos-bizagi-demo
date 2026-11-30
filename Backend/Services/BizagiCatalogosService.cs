@@ -51,7 +51,7 @@ public class BizagiCatalogosService
     }
 
     /// <summary>
-    /// Recibe los startParameters enviados desde Angular. reemplaza en RAM el value de las paramétricas por su GUID interno de Bizagi.
+    /// Recibe los startParameters enviados desde el font. reemplaza en RAM el value de las paramétricas por su GUID interno de Bizagi.
     /// </summary>
     public async Task TraducirParametricasEnStartParametersAsync(List<StartParameterDto> startParameters)
     {
@@ -164,6 +164,7 @@ public class BizagiCatalogosService
 
         return lista.OrderBy(x => x.Codigo).ToList();
     }
+    
     private static List<CatalogoOpcionDto> MapearOpciones(Dictionary<string, List<ParametricaCacheItem>> diccionario, string nombreEntidad)
     {
         if (!diccionario.TryGetValue(nombreEntidad, out var items))

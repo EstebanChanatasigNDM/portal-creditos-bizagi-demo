@@ -32,6 +32,7 @@ export interface AvanzarCasoRequest {
   identificacion: string;
   nombres: string;
   apellidos: string;
+  email: string;
   ingresos: number;
   egresos: number;
   total: number;
@@ -51,6 +52,7 @@ export interface CasoDetalleResponse {
   identificacion: string;
   nombres: string;
   apellidos: string;
+  email: string;
   ingresos: number;
   egresos: number;
   total: number;

@@ -5,7 +5,6 @@ import { PieComponent } from '../../shared/pie/pie.component';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { BarraAccionesComponent } from '../../shared/barra-acciones/barra-acciones.component';
 import { ConsultaSolicitudComponent } from '../../shared/consulta-solicitud/consulta-solicitud.component';
-
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -46,6 +45,7 @@ export class RevisarYAprobarComponent {
   @ViewChild(PieComponent) pie!: PieComponent;
 
   traerInformacion(numeroCaso: string): void {
+    
     const idCase = Number(numeroCaso);
     this.casoFinalizado.set(false);
     if (!idCase || Number.isNaN(idCase)) {
@@ -73,10 +73,12 @@ export class RevisarYAprobarComponent {
         });
 
         this.actividadIngreso.cargarDatosCaso({
+
           numeroCaso: caso.numeroCaso,
           identificacion: caso.identificacion,
           nombres: caso.nombres,
           apellidos: caso.apellidos,
+          email: caso.email,
           tipoIdentificacion: caso.tipoIdentificacion,
           estadoCivil: caso.estadoCivil,
           ingresos: caso.ingresos,

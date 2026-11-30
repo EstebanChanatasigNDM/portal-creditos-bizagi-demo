@@ -120,11 +120,13 @@ export class IngresarYProcesarCapacidadDePagoComponent implements OnInit {
     const archivoRespaldo = await this.cabecera.obtenerArchivoBase64();
 
     const payload: AvanzarCasoRequest = {
+      
       tipoIdentificacion: deudor.tipoIdentificacion,
       estadoCivil: deudor.estadoCivil,
       identificacion: deudor.identificacion,
       nombres: deudor.nombres,
       apellidos: deudor.apellidos,
+      email: deudor.email,
       ingresos: ingresos.totalIngresos,
       egresos: ingresos.totalEgresos,
       total: ingresos.total,
