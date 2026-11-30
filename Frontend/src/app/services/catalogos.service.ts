@@ -9,6 +9,7 @@ export interface CatalogoOpcion {
 }
 
 export interface CatalogosResponse {
+  
   tiposIdentificacion: CatalogoOpcion[];
   estadosCiviles: CatalogoOpcion[];
 }

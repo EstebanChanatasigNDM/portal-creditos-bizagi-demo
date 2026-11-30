@@ -4,19 +4,46 @@ using Backend.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
+//Cargar variables del archivo .env antes de crear el builder
+DotNetEnv.Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddMemoryCache();
 
-// Opciones de Bizagi
+// Opciones de Bizagi y Correo
 builder.Services.Configure<BizagiOptions>(builder.Configuration.GetSection("Bizagi"));
+builder.Services.Configure<CorreoOptions>(builder.Configuration.GetSection("Correo"));// agregar en otra maquina
+builder.Services.Configure<SeguridadOptions>(builder.Configuration.GetSection("Seguridad"));// agregar en otra maquina
+
+// Servicio de notificaciones - singleton para soportar ejecución segura en segundo plano
+builder.Services.AddSingleton<NotificacionService>();
+builder.Services.AddSingleton<AesGcmCryptoService>();
+
 
 // HttpClients tipados
-builder.Services.AddHttpClient<BizagiAuthService>();
-builder.Services.AddHttpClient<BizagiCatalogosService>();
-builder.Services.AddHttpClient<BizagiService>();
+Func<HttpMessageHandler> CrearHandlerBizagi = () =>
+{
+    var handler = new HttpClientHandler();
+    if (builder.Environment.IsDevelopment())
+    {
+        handler.ServerCertificateCustomValidationCallback =
+            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+        // handler.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 |
+        // System.Security.Authentication.SslProtocols.Tls13;
+    }
+    return handler;
+};
+
+builder.Services.AddHttpClient<BizagiAuthService>()
+    .ConfigurePrimaryHttpMessageHandler(CrearHandlerBizagi);
+
+builder.Services.AddHttpClient<BizagiCatalogosService>()
+    .ConfigurePrimaryHttpMessageHandler(CrearHandlerBizagi);
+
+builder.Services.AddHttpClient<BizagiService>()
+    .ConfigurePrimaryHttpMessageHandler(CrearHandlerBizagi);
 
 // CORS estricto para Angular local
 builder.Services.AddCors(options =>
@@ -26,6 +53,26 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
+
+
+// Validar que las variables críticas existan en .env
+var jwtKeyRaw = builder.Configuration["Jwt:Key"];
+var bizagiBaseUrl = builder.Configuration["Bizagi:BaseUrl"];
+var bizagiClientId = builder.Configuration["Bizagi:ClientId"];
+var bizagiClientSecret = builder.Configuration["Bizagi:ClientSecret"];
+var bizagiProcessId = builder.Configuration["Bizagi:ProcessId"];
+var cacheHorasValido = int.TryParse(builder.Configuration["Bizagi:CacheCatalogosHoras"], out var cacheHoras) && cacheHoras > 0;
+
+if (string.IsNullOrWhiteSpace(jwtKeyRaw) ||
+    string.IsNullOrWhiteSpace(bizagiBaseUrl) ||
+    string.IsNullOrWhiteSpace(bizagiClientId) ||
+    string.IsNullOrWhiteSpace(bizagiClientSecret) ||
+    string.IsNullOrWhiteSpace(bizagiProcessId) ||
+    !cacheHorasValido)
+{
+    throw new InvalidOperationException(
+        "Faltan variables obligatorias o inválidas en .env (Jwt__Key o configuración de Bizagi).");
+}
 
 // Autenticación JWT del portal
 var jwtKey = Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!);
@@ -44,7 +91,33 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddAuthorization();
+
+var encryptionKeyRaw = builder.Configuration["Seguridad:EncryptionKey"];
+if (string.IsNullOrWhiteSpace(encryptionKeyRaw))
+{
+    throw new InvalidOperationException("Falta la variable obligatoria Seguridad__EncryptionKey en .env.");
+}
+
+try
+{
+    var keyBytes = Convert.FromBase64String(encryptionKeyRaw);
+    if (keyBytes.Length != 32)
+    {
+        throw new InvalidOperationException(
+            $"Seguridad__EncryptionKey debe tener exactamente 32 bytes (256 bits). Longitud actual: {keyBytes.Length} bytes.");
+    }
+}
+catch (FormatException)
+{
+    throw new InvalidOperationException("Seguridad__EncryptionKey no tiene un formato Base64 válido.");
+}
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("NotificacionesEnviar", policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireClaim("scope", "notificaciones.enviar"));
+});
 
 var app = builder.Build();
 
