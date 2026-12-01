@@ -55,7 +55,7 @@ public class NotificacionService
                 "#00693c", "#e3f3ea", "#b7e4c7"),
 
             ("APROBADOR", false) => new(
-                "Caso devuelto para ajustes",
+                "Caso devueltO",
                 "DEVUELTO AL ANALISTA",
                 "Le informamos que su caso fue devuelto al analista de crédito para realizar ajustes. Le notificaremos nuevamente cuando continúe el proceso.",
                 "#b45309", "#fef3c7", "#fcd34d"),

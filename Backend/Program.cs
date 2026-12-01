@@ -4,18 +4,26 @@ using Backend.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
-//Cargar variables del archivo .env antes de crear el builder
+
 DotNetEnv.Env.TraversePath().Load();
 
+var cargadas = DotNetEnv.Env.TraversePath().Load().ToList();
+Console.WriteLine($"[ENV] Dir actual: {Directory.GetCurrentDirectory()} | Variables cargadas: {cargadas.Count}");
+
 var builder = WebApplication.CreateBuilder(args);
+
+Console.WriteLine("Correo:Host = " + builder.Configuration["Correo:Host"]);
+Console.WriteLine("Correo:Port = " + builder.Configuration["Correo:Port"]);
+Console.WriteLine("Correo:UsarSsl = " + builder.Configuration["Correo:UsarSsl"]);
+
 
 builder.Services.AddControllers();
 builder.Services.AddMemoryCache();
 
 // Opciones de Bizagi y Correo
 builder.Services.Configure<BizagiOptions>(builder.Configuration.GetSection("Bizagi"));
-builder.Services.Configure<CorreoOptions>(builder.Configuration.GetSection("Correo"));// agregar en otra maquina
-builder.Services.Configure<SeguridadOptions>(builder.Configuration.GetSection("Seguridad"));// agregar en otra maquina
+builder.Services.Configure<CorreoOptions>(builder.Configuration.GetSection("Correo"));
+builder.Services.Configure<SeguridadOptions>(builder.Configuration.GetSection("Seguridad"));
 
 // Servicio de notificaciones - singleton para soportar ejecución segura en segundo plano
 builder.Services.AddSingleton<NotificacionService>();

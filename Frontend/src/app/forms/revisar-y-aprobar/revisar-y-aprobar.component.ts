@@ -45,7 +45,6 @@ export class RevisarYAprobarComponent {
   @ViewChild(PieComponent) pie!: PieComponent;
 
   traerInformacion(numeroCaso: string): void {
-    
     const idCase = Number(numeroCaso);
     this.casoFinalizado.set(false);
     if (!idCase || Number.isNaN(idCase)) {
@@ -73,7 +72,6 @@ export class RevisarYAprobarComponent {
         });
 
         this.actividadIngreso.cargarDatosCaso({
-
           numeroCaso: caso.numeroCaso,
           identificacion: caso.identificacion,
           nombres: caso.nombres,
@@ -138,9 +136,8 @@ export class RevisarYAprobarComponent {
         this.casoService.limpiarWorkitemId();
         this.numeroCasoAprobado.set(idCase);
         this.fueAprobadoModal.set(casoAprobado);
-        if (casoAprobado) {
-          this.casoFinalizado.set(true);
-        }
+        this.casoFinalizado.set(true);
+
         const ref = this.dialog.open(this.dialogAprobado, {
           width: '420px',
           disableClose: true,

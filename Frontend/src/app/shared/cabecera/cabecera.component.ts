@@ -51,6 +51,7 @@ export class CabeceraComponent {
     if (datos.fecha) {
       this.fecha = this.formatearFechaBizagi(datos.fecha);
     }
+    this.archivoSeleccionado = null;
     this.nombreArchivo = datos.archivo?.fileName ?? '';
     this.urlArchivoBizagi = datos.archivo?.url ?? null;
 
@@ -71,12 +72,14 @@ export class CabeceraComponent {
     if (input.files && input.files.length > 0) {
       this.archivoSeleccionado = input.files[0];
       this.nombreArchivo = this.archivoSeleccionado.name;
+      this.urlArchivoBizagi = null;
     }
   }
 
-  limpiarArchivo(input: HTMLInputElement): void {
+ limpiarArchivo(input: HTMLInputElement): void {
     this.archivoSeleccionado = null;
     this.nombreArchivo = '';
+    this.urlArchivoBizagi = null;
     input.value = '';
   }
 
@@ -134,6 +137,6 @@ export class CabeceraComponent {
   }
 
   tieneArchivo(): boolean {
-    return this.archivoSeleccionado !== null;
+    return this.archivoSeleccionado !== null || !!this.urlArchivoBizagi;
   }
 }

@@ -32,7 +32,7 @@
     </div>
   </div>
 } @else {
-  <div class="formulario-contenedor">
+  <div class="formulario-contenedor" [class.modo-lectura]="soloLecturaPorEtapa()">
     <div class="banner-actividad banner-con-badge">
       <h1>INGRESAR Y PROCESAR CAPACIDAD DE PAGO</h1>
       <span class="badge-modo">
@@ -41,26 +41,40 @@
             d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
           />
         </svg>
-        Modo edición
+        {{ soloLecturaPorEtapa() ? 'Modo consulta' : 'Modo edición' }}
       </span>
     </div>
-    <app-cabecera
+
+<app-cabecera
       [numeroCaso]="numeroCaso()"
       [tipoIdentificacion]="tipoIdentificacionSeleccionado()"
+      [identificacion]="identificacionDeudor()"
+      [nombre]="nombreDeudor()"
+      [soloLectura]="soloLecturaPorEtapa()"
     ></app-cabecera>
 
-    <app-actividad-ingreso
+
+    @if (modoRevision()) {
+      <app-consulta-solicitud (onTraer)="traerInformacion($event)"></app-consulta-solicitud>
+    }
+
+<app-actividad-ingreso
       [numeroCaso]="numeroCaso()"
+      [soloLectura]="soloLecturaPorEtapa()"
       (tipoIdentificacionChange)="tipoIdentificacionSeleccionado.set($event)"
+      (identificacionChange)="identificacionDeudor.set($event)"
+      (nombreCompletoChange)="nombreDeudor.set($event)"
     ></app-actividad-ingreso>
 
-    <app-pie (decisionAnalistaChange)="onDecisionAnalistaChange($event)"></app-pie>
+    @if (!soloLecturaPorEtapa()) {
+      <app-pie (decisionAnalistaChange)="onDecisionAnalistaChange($event)"></app-pie>
 
-    <app-barra-acciones
-      [deshabilitado]="!puedeEnviar()"
-      [puedeCerrarCaso]="puedeCerrarCaso()"
-      (onEnviar)="enviarInformacion()"
-      (cerrarCaso)="cerrarCaso()"
-    ></app-barra-acciones>
+      <app-barra-acciones
+        [deshabilitado]="!puedeEnviar()"
+        [puedeCerrarCaso]="puedeCerrarCaso()"
+        (onEnviar)="enviarInformacion()"
+        (cerrarCaso)="cerrarCaso()"
+      ></app-barra-acciones>
+    }
   </div>
 }

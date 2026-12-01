@@ -55,6 +55,8 @@ export class ActividadIngresoComponent implements OnInit {
 
   @Input() numeroCaso: string | null = null;
   @Output() tipoIdentificacionChange = new EventEmitter<string>();
+  @Output() identificacionChange = new EventEmitter<string>();
+  @Output() nombreCompletoChange = new EventEmitter<string>();
 
   @ViewChild(IngresosComponent) ingresos!: IngresosComponent;
   @ViewChild(CapacidadPagoComponent) capacidad!: CapacidadPagoComponent;
@@ -145,6 +147,17 @@ export class ActividadIngresoComponent implements OnInit {
       const opcion = this.tiposIdentificacion.find((t) => t.codigo === codigo);
       this.tipoIdentificacionChange.emit(opcion?.descripcion ?? '');
     });
+    this.datosGeneralesForm.get('identificacion')?.valueChanges.subscribe((valor) => {
+      this.identificacionChange.emit((valor ?? '').trim());
+    });
+
+    this.datosGeneralesForm.get('nombres')?.valueChanges.subscribe(() => {
+      this.emitirNombreCompleto();
+    });
+
+    this.datosGeneralesForm.get('apellidos')?.valueChanges.subscribe(() => {
+      this.emitirNombreCompleto();
+    });
 
     this.datosGeneralesForm.get('estadoCivil')?.valueChanges.subscribe(() => {
       this.actualizarEstadoControlesConyuge();
@@ -202,6 +215,11 @@ export class ActividadIngresoComponent implements OnInit {
         control?.setValue(null, { emitEvent: false });
       }
     }
+  }
+  private emitirNombreCompleto(): void {
+    const nombres = (this.datosGeneralesForm.get('nombres')?.value ?? '').trim();
+    const apellidos = (this.datosGeneralesForm.get('apellidos')?.value ?? '').trim();
+    this.nombreCompletoChange.emit(`${nombres} ${apellidos}`.trim());
   }
 
   @Input() set soloLectura(valor: boolean) {

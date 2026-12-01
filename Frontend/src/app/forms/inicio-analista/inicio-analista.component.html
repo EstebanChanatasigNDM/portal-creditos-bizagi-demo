@@ -7,18 +7,31 @@
     <h2>Panel del Analista</h2>
     <p class="subtitulo">
       Bienvenido, <strong>{{ authService.etiquetaUsuario() }}</strong>. Inicia un nuevo proceso de
-      Solicitud de Crédito.
+      Solicitud de Crédito o consulta uno existente.
     </p>
 
-    <button
-      mat-flat-button
-      type="button"
-      class="btn-crear-caso"
-      [disabled]="creando()"
-      (click)="crearCaso()"
-    >
-      <mat-icon>{{ creando() ? 'hourglass_top' : 'add_circle_outline' }}</mat-icon>
-      <span>{{ creando() ? 'CREANDO CASO...' : 'CREAR CASO DE SOLICITUD DE CRÉDITO' }}</span>
-    </button>
+    <div class="acciones-panel">
+      <button
+        mat-flat-button
+        type="button"
+        class="btn-crear-caso"
+        [disabled]="creando()"
+        (click)="crearCaso()"
+      >
+        <mat-icon>{{ creando() ? 'hourglass_top' : 'add_circle_outline' }}</mat-icon>
+        <span>{{ creando() ? 'CREANDO CASO...' : 'CREAR CASO DE SOLICITUD DE CRÉDITO' }}</span>
+      </button>
+
+      <button
+        mat-stroked-button
+        type="button"
+        class="btn-revisar-casos"
+        [disabled]="creando()"
+        (click)="revisarCasos()"
+      >
+        <mat-icon>search</mat-icon>
+        <span>REVISAR CASOS</span>
+      </button>
+    </div>
   </div>
 </div>

@@ -73,12 +73,27 @@
                   <div class="file-info">
                     <span class="file-name" [title]="nombreArchivo">{{ nombreArchivo }}</span>
                     <span class="file-status">
-                      {{ soloLectura ? 'Archivo adjunto' : 'Listo para enviar' }}
+                      {{
+                        soloLectura || (urlArchivoBizagi && !archivoSeleccionado)
+                          ? 'Archivo adjunto'
+                          : 'Listo para enviar'
+                      }}
                     </span>
                   </div>
 
                   @if (!soloLectura) {
                     <div class="file-actions">
+                      @if (urlArchivoBizagi && !archivoSeleccionado) {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          class="btn-accion-icono"
+                          title="Descargar respaldo"
+                          (click)="descargarArchivo($event)"
+                        >
+                          <mat-icon>download</mat-icon>
+                        </button>
+                      }
                       <button
                         mat-icon-button
                         type="button"

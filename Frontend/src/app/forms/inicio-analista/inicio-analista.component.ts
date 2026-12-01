@@ -12,7 +12,7 @@ import { CasoService } from '../../services/caso.service';
   standalone: true,
   imports: [CommonModule, MatButtonModule, MatIconModule, MatSnackBarModule],
   templateUrl: './inicio-analista.component.html',
-  styleUrl: './inicio-analista.component.scss'
+  styleUrl: './inicio-analista.component.scss',
 })
 export class InicioAnalistaComponent {
   private router = inject(Router);
@@ -31,10 +31,10 @@ export class InicioAnalistaComponent {
         this.creando.set(false);
         this.snackBar.open(`Caso ${res.numeroCaso} creado correctamente.`, 'Cerrar', {
           duration: 4000,
-          verticalPosition: 'top'
+          verticalPosition: 'top',
         });
         void this.router.navigate(['/ingresar-y-procesar-capacidad-de-pago'], {
-          queryParams: { caso: res.numeroCaso }
+          queryParams: { caso: res.numeroCaso },
         });
       },
       error: (err) => {
@@ -42,9 +42,15 @@ export class InicioAnalistaComponent {
         const msg = err?.error?.mensaje || 'No se pudo crear el caso en Bizagi.';
         this.snackBar.open(msg, 'Cerrar', {
           duration: 5000,
-          verticalPosition: 'top'
+          verticalPosition: 'top',
         });
-      }
+      },
+    });
+  }
+  revisarCasos(): void {
+    if (this.creando()) return;
+    void this.router.navigate(['/ingresar-y-procesar-capacidad-de-pago'], {
+      queryParams: { modo: 'revisar' },
     });
   }
 }

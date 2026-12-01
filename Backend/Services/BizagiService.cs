@@ -373,11 +373,11 @@ public class BizagiService
             return null;
         }
 
-        var primero = files[0];
+        var ultimo = files[files.GetArrayLength() - 1];
         return new ArchivoRespuestaDto
         {
-            FileName = primero.TryGetProperty("fileName", out var fn) ? fn.GetString() ?? string.Empty : string.Empty,
-            Url = primero.TryGetProperty("url", out var url) ? url.GetString() ?? string.Empty : string.Empty
+            FileName = ultimo.TryGetProperty("fileName", out var fn) ? fn.GetString() ?? string.Empty : string.Empty,
+            Url = ultimo.TryGetProperty("url", out var url) ? url.GetString() ?? string.Empty : string.Empty
         };
     }
     public async Task<string> ResolverCasoAprobadorAsync(int idCase, int workitemId, AprobarCasoRequestDto datos)

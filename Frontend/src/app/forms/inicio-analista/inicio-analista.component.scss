@@ -68,3 +68,15 @@
     background-color: #166534 !important;
   }
 }
+.acciones-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.btn-revisar-casos {
+  width: 100%;
+  height: 46px;
+  font-weight: 600;
+}
